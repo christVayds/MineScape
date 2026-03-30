@@ -16,7 +16,14 @@ include_directories(
 )
 
 set(SOURCES
-  src/main.c
+  src/main.c 
+  src/game.c 
+  src/entity.c
+  src/scene.c 
+  src/block.c 
+  src/minemath.c 
+  src/inventory.c 
+  src/load.c
 )
 
 # Add executable using main.c and the generated lexer.c
@@ -34,6 +41,7 @@ target_compile_options(minescape
 target_link_options(minescape 
     PRIVATE
         -fsanitize=address
+        -lm
 )
 
 target_link_libraries(minescape
