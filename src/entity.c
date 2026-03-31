@@ -1,9 +1,9 @@
 #include <stdio.h>
-
+#include "minemath.h"
 #include "entity.h"
 #include "game.h"
 
-void EntityUpdate(const float dt, Entity *entity, Blocks *blocks){
+void EntityUpdate(const float dt, Entity *entity, Blocks *blocks, Camera2D *camera){
   Vector2 move = {0};
   if(IsKeyDown(WALK_RIGHT)) move.x = 1;
   if(IsKeyDown(WALK_LEFT)) move.x = -1; 
@@ -41,13 +41,18 @@ void EntityUpdate(const float dt, Entity *entity, Blocks *blocks){
   Block *blockX = NULL;
   Block *blockY = NULL;
 
-  // check collision in x collision 
-  for(int i=0;i<blocks->size;i++){
-    Rectangle blockRec = {blocks->blocks[i].position.x, blocks->blocks[i].position.y, BLOCKSIZE, BLOCKSIZE};
-    if(CheckCollisionRecs(playerRec, blockRec) && blocks->blocks[i].blockType && !blocks->blocks[i].isLiquid){
-      blockX = &blocks->blocks[i];
-      break;
-    } 
+  WorldPoints points = BlocksVisibleInCamera(camera);
+
+  // check collision in x collision
+  for(int y=points.startY;y<points.endY;y++){
+    for(int x=points.startX;x<points.endX;x++){
+      int index = y * WORLDWIDTH + x;
+      Rectangle blockRec = {blocks->blocks[index].position.x, blocks->blocks[index].position.y, BLOCKSIZE, BLOCKSIZE};
+      if(CheckCollisionRecs(playerRec, blockRec) && blocks->blocks[index].blockType && !blocks->blocks[index].isLiquid){
+        blockX = &blocks->blocks[index];
+        break;
+      }
+    }
   }
 
   // apply player's x position 
@@ -66,14 +71,27 @@ void EntityUpdate(const float dt, Entity *entity, Blocks *blocks){
   playerRec.x = entity->position.x;
   playerRec.y = entity->position.y + entity->velocity.y * dt;
 
-  // check collision in y collision 
-  for(int i=0;i<blocks->size;i++){
+  points = BlocksVisibleInCamera(camera);
+
+  // check collision in y collision
+  for(int y=points.startY;y<points.endY;y++){
+    for(int x=points.startX;x<points.endX;x++){
+      int index = y * WORLDWIDTH + x;
+      Rectangle blockRec = {blocks->blocks[index].position.x, blocks->blocks[index].position.y, BLOCKSIZE, BLOCKSIZE};
+      if(CheckCollisionRecs(playerRec, blockRec) && blocks->blocks[index].blockType && !blocks->blocks[index].isLiquid){
+        blockY = &blocks->blocks[index];
+        break;
+      }
+    }
+  }
+
+  /*for(int i=0;i<blocks->size;i++){
     Rectangle blockRec = {blocks->blocks[i].position.x, blocks->blocks[i].position.y, BLOCKSIZE, BLOCKSIZE};
     if(CheckCollisionRecs(playerRec, blockRec) && blocks->blocks[i].blockType && !blocks->blocks[i].isLiquid){
       blockY = &blocks->blocks[i];
       break;
     }
-  }
+  }*/
 
   // upply player's y position 
   entity->isGround = false;

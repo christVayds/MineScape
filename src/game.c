@@ -28,7 +28,7 @@ void DrawRayLine(RayLine *rayLine){
 
 void DrawDebugging(int show){
   if(show && DEBUGGING){
-    DrawRectangle(0, 0, 200, SCREENHEIGHT, BLACK);
+    DrawRectangle(0, 0, 200, SCREENHEIGHT, COLOR_DEBUG);
     DrawFPS(10, 10);
   }
 }

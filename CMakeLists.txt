@@ -23,7 +23,8 @@ set(SOURCES
   src/block.c 
   src/minemath.c 
   src/inventory.c 
-  src/load.c
+  src/load.c 
+  src/worldGenerator.c
 )
 
 # Add executable using main.c and the generated lexer.c

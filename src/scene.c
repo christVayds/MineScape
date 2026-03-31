@@ -10,19 +10,19 @@ void UpdateGamePlay(const float dt, GameScene *scene){
   UpdatePlayerCamera(scene->camera, &scene->player->position, wheel);
   
   // UPDATE PLAYER
-  EntityUpdate(dt, scene->player, scene->blocks); 
+  EntityUpdate(dt, scene->player, scene->blocks, scene->camera); 
 
   // UPDATE RAYLINE
   UpdateRayLine(scene->rayLine, &scene->player->position, &mouseToScreen);
 }
 
 // DRAW GAMEPLAY 
-void DrawGamePlay(GameScene *scene){
+void DrawGamePlay(GameScene *scene){ 
+  // DRAW BLOCKS
+  DrawBlocks(scene->blocks, scene->loadedTextures->textures[0], scene->camera); 
+
   // DRAW PLAYER
   EntityDraw(scene->player);
-
-  // DRAW BLOCKS
-  DrawBlocks(scene->blocks, scene->loadedTextures->textures[0]); 
 
   // DRAW RAYLINE 
   DrawRayLine(scene->rayLine);
@@ -58,10 +58,10 @@ void UserInputGamePlay(GameScene *scene){
       if(IsMouseButtonPressed(0)){
         switch(GetActiveItemType(scene->inventory)){
           default: // NOTE: Temporary
-            InteractBlocks(scene->player->position, *scene->rayLine, scene->blocks);
+            InteractBlocks(scene->player->position, *scene->rayLine, scene->blocks, scene->camera);
             break;
           case ITEM_BLOCK:
-            InteractBlocks(scene->player->position, *scene->rayLine, scene->blocks);
+            InteractBlocks(scene->player->position, *scene->rayLine, scene->blocks, scene->camera);
             break;
           case ITEM_WEAPON:
             break;

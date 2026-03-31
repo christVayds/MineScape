@@ -1,6 +1,6 @@
 #include <stdlib.h>
+#include <stdio.h>
 #include "block.h"
-#include "minemath.h"
 
 Block *InitBlocks(unsigned int *Map, const int size, Vector2 *playerPosition){
   Block *newBlocks = (Block*)malloc(sizeof(Block) * size);
@@ -67,7 +67,7 @@ Block *InitBlocks(unsigned int *Map, const int size, Vector2 *playerPosition){
     countx++;
     position.x += BLOCKSIZE;
     if(countx >= WORLDWIDTH){
-      position.x = 100;
+      position.x = 0;
       position.y += BLOCKSIZE;
       countx = 0;
     }
@@ -76,53 +76,99 @@ Block *InitBlocks(unsigned int *Map, const int size, Vector2 *playerPosition){
   return newBlocks;
 }
 
-void InteractBlocks(Vector2 playerPosition, RayLine rayLine, Blocks *blocks){
+void InteractBlocks(Vector2 playerPosition, RayLine rayLine, Blocks *blocks, Camera2D *camera){
   // get the player's rectangle
   Rectangle playerRec = (Rectangle){playerPosition.x, playerPosition.y, ENTITYWIDTH, ENTITYHEIGHT};
   // get the distance of player position and the mouse position (rayline startpos and endpos)
   float distance = GetDistance(rayLine.startpos, rayLine.endpos);
-  for(int i=0;i<blocks->size;i++){
-    // get block's rectangle
-    Rectangle blockRec = (Rectangle){blocks->blocks[i].position.x, blocks->blocks[i].position.y, BLOCKSIZE, BLOCKSIZE};
-    // check if mouse collide in a block
-    if(rayLine.endpos.x > blocks->blocks[i].position.x && 
-      rayLine.endpos.x < blocks->blocks[i].position.x + BLOCKSIZE && 
-      rayLine.endpos.y > blocks->blocks[i].position.y && 
-      rayLine.endpos.y < blocks->blocks[i].position.y + BLOCKSIZE &&
-      !CheckCollisionRecs(playerRec, blockRec) &&
-      distance < 100.0f)
-    {
-      // if block type is not space - breeak block  
-      if(blocks->blocks[i].blockType){
-        blocks->blocks[i].life -= 1;
-        if(blocks->blocks[i].life < 0) blocks->blocks[i].blockType = BLOCK_SPACE;
-      } else {
-        // if block type is space - place a block
-        bool canPlaceBlock = false;
 
-        // check the blocks around the space to be placed a block
-        if(i > WORLDWIDTH && blocks->blocks[i-WORLDWIDTH].blockType) canPlaceBlock = true;
-        else if(i < (blocks->size - WORLDWIDTH) && blocks->blocks[i+WORLDWIDTH].blockType) canPlaceBlock = true;
-        else if(i > 1 && blocks->blocks[i-1].blockType) canPlaceBlock = true;
-        else if((i % WORLDWIDTH) < WORLDWIDTH && blocks->blocks[i+1].blockType) canPlaceBlock = true;
+  WorldPoints points = BlocksVisibleInCamera(camera);
+
+  for(int y=points.startY;y<points.endY;y++){
+    for(int x=points.startX;x<points.endX;x++){
+      int i = y * WORLDWIDTH + x;
+
+      // get block's rectangle
+      Rectangle blockRec = (Rectangle){blocks->blocks[i].position.x, blocks->blocks[i].position.y, BLOCKSIZE, BLOCKSIZE};
+      // check if mouse collide in a block
+      if(rayLine.endpos.x > blocks->blocks[i].position.x && 
+        rayLine.endpos.x < blocks->blocks[i].position.x + BLOCKSIZE && 
+        rayLine.endpos.y > blocks->blocks[i].position.y && 
+        rayLine.endpos.y < blocks->blocks[i].position.y + BLOCKSIZE &&
+        !CheckCollisionRecs(playerRec, blockRec) &&
+        distance < 100.0f)
+      {
+        // if block type is not space - breeak block  
+        if(blocks->blocks[i].blockType){
+          blocks->blocks[i].life -= 1;
+          if(blocks->blocks[i].life < 0) blocks->blocks[i].blockType = BLOCK_SPACE;
+        } else {
+          // if block type is space - place a block
+          bool canPlaceBlock = false;
+
+          // check the blocks around the space to be placed a block
+          if(i > WORLDWIDTH && blocks->blocks[i-WORLDWIDTH].blockType) canPlaceBlock = true;                        // check top 
+          else if(i < (blocks->size - WORLDWIDTH) && blocks->blocks[i+WORLDWIDTH].blockType) canPlaceBlock = true;  // check bottom
+          else if(i > 1 && blocks->blocks[i-1].blockType) canPlaceBlock = true;                                     // check left
+          else if((i % WORLDWIDTH) < WORLDWIDTH && blocks->blocks[i+1].blockType) canPlaceBlock = true;             // check right 
         
-        if(canPlaceBlock){
-          blocks->blocks[i].blockType = BLOCK_DIRT;
-          blocks->blocks[i].life = 2;
-          blocks->blocks[i].color = GREEN;
-          blocks->blocks[i].textureRec = RECT_DIRT;
+          if(canPlaceBlock){
+            blocks->blocks[i].blockType = BLOCK_DIRT;
+            blocks->blocks[i].life = 2;
+            blocks->blocks[i].color = GREEN;
+            blocks->blocks[i].textureRec = RECT_DIRT;
+          }
         }
+        break;
       }
-      break;
     }
-  }
+  } 
 }
 
-void DrawBlocks(Blocks *blocks, Texture2D texture){
-  for(int i=0;i<blocks->size;i++){
-    if(blocks->blocks[i].blockType){
-      //DrawRectangle(blocks->blocks[i].position.x, blocks->blocks[i].position.y, BLOCKSIZE, BLOCKSIZE, blocks->blocks[i].color);
-      DrawTextureRec(texture, blocks->blocks[i].textureRec, blocks->blocks[i].position, WHITE);
+int blockNeighboreChecker(const int i, Blocks *blocks){
+  int left = 0;
+  int right = 0;
+  int top = 0; 
+  int down = 0;
+
+  // check left 
+  if(i > 1 && blocks->blocks[i-1].blockType && !blocks->blocks[i-1].isLiquid) left = 1;
+
+  // check right 
+  if((i % WORLDWIDTH) < WORLDWIDTH && i < blocks->size-1){ 
+    if(blocks->blocks[i+1].blockType && !blocks->blocks[i+1].isLiquid)
+      right = 1;
+  }
+
+  // check top 
+  if(i > WORLDWIDTH && blocks->blocks[i-WORLDWIDTH].blockType && !blocks->blocks[i-WORLDWIDTH].isLiquid) top = 1;
+
+  // check down 
+  if(i < (blocks->size - WORLDWIDTH) && blocks->blocks[i+WORLDWIDTH].blockType && !blocks->blocks[i+WORLDWIDTH].isLiquid) down = 1;
+
+  if(right && left && top && down) return 1;
+  return 0;
+}
+
+void DrawBlocks(Blocks *blocks, Texture2D texture, Camera2D *camera){ 
+  // get the startX, startY, endX and endY blocks from camera 
+  WorldPoints points = BlocksVisibleInCamera(camera);
+  
+  for(int y = points.startY;y<points.endY;y++){
+    for(int x = points.startX;x<points.endX;x++){
+      // get the index
+      int index = y * WORLDWIDTH + x;
+
+      // draw the background
+      DrawTextureRec(texture, (Rectangle){16,16,BLOCKSIZE,BLOCKSIZE}, blocks->blocks[index].position, WHITE); 
+      // check if block is space
+      if(blocks->blocks[index].blockType){ 
+        // check for block neighbores
+        if(!blockNeighboreChecker(index, blocks))
+          DrawTextureRec(texture, blocks->blocks[index].textureRec, blocks->blocks[index].position, WHITE);
+        else
+          DrawTextureRec(texture, blocks->blocks[index].textureRec, blocks->blocks[index].position, BLACK);
+      }
     }
   }
 }

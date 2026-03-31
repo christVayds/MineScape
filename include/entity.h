@@ -15,7 +15,7 @@ typedef struct {
   float jumpForce;
 } Entity;
 
-void EntityUpdate(const float dt, Entity *entity, Blocks *blocks);
+void EntityUpdate(const float dt, Entity *entity, Blocks *blocks, Camera2D *camera);
 void EntityDraw(Entity *entity);
 
 #endif

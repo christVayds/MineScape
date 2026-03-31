@@ -1,6 +1,7 @@
 #ifndef BLOCK_H
 #define BLOCK_H
 
+#include "minemath.h"
 #include "raylib.h"
 #include "game.h"
 
@@ -27,9 +28,9 @@ typedef struct{
 } Blocks;
 
 Block *InitBlocks(unsigned int *Map, const int size, Vector2 *playerPosition);
-void InteractBlocks(Vector2 playerPosition, RayLine rayLine, Blocks *blocks);
+void InteractBlocks(Vector2 playerPosition, RayLine rayLine, Blocks *blocks, Camera2D *camera);
 void UpdateBlocks(const float dt, Blocks *blocks);
-void DrawBlocks(Blocks *blocks, Texture2D texture);
+void DrawBlocks(Blocks *blocks, Texture2D texture, Camera2D *camera);
 void FreeBlocks(Blocks *blocks);
 
 #endif

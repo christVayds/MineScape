@@ -8,6 +8,7 @@
 #include "block.h"
 #include "inventory.h"
 #include "load.h"
+#include "worldGenerator.h"
 
 int main(){
   
@@ -27,32 +28,19 @@ int main(){
   else printf("Loaded successfull\n");
 
   // MAP matrix
-  unsigned int Map[WORLDWIDTH * WORLDHEIGHT] = {
-    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-    0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-    0,0,0,0,0,0,0,0,10,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-    1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,3,3,3,3,3,3,3,3,3,1,4,1,1,1,1,1,
-    2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,
-  };
+  unsigned int Map[WORLDWIDTH * WORLDHEIGHT];
+  
+  // generate the world 
+  const int seedx = 1;
+  const int seedy = 1;
+  const float scale = 0.05f;
+  const float threshold = -0.2f; 
+  GenerateWorld(Map, scale, threshold, seedx, seedy);
+  GenerateStartPosition(Map);
  
   // CAMERA 
   Camera2D camera       = {0};
-  camera.target         = (Vector2){SCREENWIDTH/2.0f, SCREENHEIGHT/2.0f};
+  camera.target         = (Vector2){0,0};
   camera.offset         = (Vector2){SCREENWIDTH/2.0f, SCREENHEIGHT/2.0f};
   camera.rotation       = 0.0f;
   camera.zoom           = 1.0f;
@@ -61,7 +49,7 @@ int main(){
   Entity player        = {0};
   player.position      = (Vector2){0, 0};
   player.speed         = 150.0f;
-  player.velocity      = (Vector2){0., 0};
+  player.velocity      = (Vector2){0, 0};
   player.acceleration  = 600.0f;
   player.maxSpeed      = 300.0f;
   player.friction      = 800.0f;
@@ -75,6 +63,7 @@ int main(){
   Blocks blocks;
   blocks.size         = WORLDWIDTH * WORLDHEIGHT;
   blocks.blocks       = InitBlocks(Map, blocks.size, &player.position);     // blocks created
+  camera.target       = player.position;                                    // set camera target position
 
   // SHOW / HIDE Debugging
   int showDebugging   = 0;
@@ -96,7 +85,7 @@ int main(){
   scene.blocks          = &blocks;          // blocks 
   scene.inventory       = &inventory;       // player inventory 
   scene.rayLine         = &rayLine;         // ray line
-  scene.loadedTextures  = &loadedTextures;  // load texture
+  scene.loadedTextures  = &loadedTextures;  // load texture 
 
   SetTargetFPS(game.fps);
   while(!WindowShouldClose()){

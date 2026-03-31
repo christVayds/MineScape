@@ -20,8 +20,8 @@
 #define ENTITYHEIGHT 32
 
 // WORLD
-#define WORLDWIDTH 50
-#define WORLDHEIGHT 20
+#define WORLDWIDTH 500
+#define WORLDHEIGHT 500
 #define GRAVITY 800.0f
 
 // INVENTORY
@@ -46,10 +46,18 @@
 #define NEXT_INV KEY_TAB
 #define RESET_ZOOM KEY_Q
 
+// COLORS 
+#define COLOR_DEBUG (Color){0, 0, 0, 100}
+
 typedef struct{
   char *name;
   int fps;
 } Game;
+
+typedef struct{
+  Vector2 position;
+  unsigned int Map[WORLDWIDTH * WORLDHEIGHT];
+} Chunk;
 
 typedef struct{
   Vector2 startpos;
